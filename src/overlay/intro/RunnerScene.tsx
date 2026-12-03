@@ -15,6 +15,7 @@ import { cx } from "@otamasing/broadcast-shared/lib/cx";
 import { Flag } from "@otamasing/broadcast-shared/components/Flag";
 import { FitText } from "@otamasing/broadcast-shared/components/FitText";
 import { HorseSilks, hasSilks } from "../../components/HorseSilks";
+import { useSilks } from "@otamasing/broadcast-shared/lib/silks";
 import { Logo } from "@otamasing/broadcast-shared/components/Logo";
 import { useLeaving } from "../leaving";
 import { EASE, slant } from "./IntroHeader";
@@ -67,6 +68,7 @@ function Gate({ stall, count }: { stall: number; count: number }) {
 
 /** The jockey's cut-out photo (from the jockey tab); without one, the owner's silks large instead. */
 function JockeyPhoto({ name, horse }: { name: string; horse: Horse | undefined }) {
+  useSilks(); // hasSilks below: draw again once the shared silks list has loaded
   const d = useData();
   const j = jockeyFor(d, name);
   const url = useImage(j?.photo ?? "", j?.photo ? d.images[j.photo] : undefined);

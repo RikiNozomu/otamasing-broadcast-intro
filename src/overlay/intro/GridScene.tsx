@@ -15,6 +15,7 @@ import { cx } from "@otamasing/broadcast-shared/lib/cx";
 import { Flag } from "@otamasing/broadcast-shared/components/Flag";
 import { FitText } from "@otamasing/broadcast-shared/components/FitText";
 import { HorseSilks, hasSilks } from "../../components/HorseSilks";
+import { useSilks } from "@otamasing/broadcast-shared/lib/silks";
 import { PageCount, RacePhoto } from "../RaceBackdrop";
 import { useLeaving } from "../leaving";
 import { EASE, IntroHeader } from "./IntroHeader";
@@ -26,6 +27,7 @@ const signed = (n: number) => (n > 0 ? `+${n}` : String(n));
 const CourseBackdrop = lazy(() => import("./CourseScene").then((m) => ({ default: m.CourseBackdrop })));
 
 export function GridScene({ race }: { race: Race }) {
+  useSilks(); // hasSilks below: draw again once the shared silks list has loaded
   const d = useData();
   const leaving = useLeaving();
   const g = race.intro.grid, show = g.show, S = race.style, n = race.runners.length;
