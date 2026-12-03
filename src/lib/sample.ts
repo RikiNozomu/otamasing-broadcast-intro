@@ -2,7 +2,6 @@
 import { newHorseSettings, newHorseView, type Horse } from "./horses";
 import { introOf, newPhotos, newCard, newResult, newStyle, type AppData, type Race, type Runner } from "./model";
 import { newIntro, type Intro } from "./introSchema";
-import { SILKS } from "@otamasing/broadcast-shared/lib/silks";
 
 const NAMES = ["Morning Gallop", "Silver Paddock", "Northern Lantern", "Checkered Flag", "Royal Furlong", "Paper Owner", "Gate Seven", "Blue Silks", "Final Furlong", "Yellow Draw", "Navy Plate", "Turf Comet", "Night Rally", "Rising Second", "Cream Headline", "Long Stretch", "Photo Finish", "Last Corner"];
 const JOCKEYS: [string, string][] = [["A. Sample", "JP"], ["B. Example", "JP"], ["C. Rider", "FR"], ["D. Jockey", "JP"], ["E. Saddle", "IT"], ["F. Whip", "JP"], ["G. Stirrup", "GB"], ["H. Reins", "JP"], ["I. Crop", "JP"], ["J. Girth", "IE"], ["K. Bridle", "JP"], ["L. Bit", "JP"], ["M. Halter", "DE"], ["N. Tack", "JP"], ["O. Visor", "JP"], ["P. Blinker", "JP"], ["Q. Hood", "FR"], ["R. Shoe", "JP"]];
@@ -52,6 +51,8 @@ export function sampleIntro(): Intro {
 
 const SIRES = ["Example Sire", "Model Stallion", "Grand Example", "Northern Sample", "Paper Emperor", "Silver Template"];
 const DAMS = ["Paper Princess", "Sample Lady", "Demo Mare", "Model Queen", "Test Beauty", "Draft Dancer", "Mock Rose", "Proof Belle", "Spare Duchess"];
+/** Names from the shared silks list (otamasing-broadcast-shared public/manifest.json). */
+const SILKS = ["Godolphin", "Kitasan", "Shadai", "Sunday", "Carrot", "Silk", "Coolmore 1", "Juddmonte", "Satono"];
 const BMS = ["Old Champion", "Classic Sample", "Retired Model", "Former Example", "Legacy Paper"];
 
 /** A made-up horse-tab entry for each sample runner: pedigree and silks for the runner intro. */
@@ -60,7 +61,7 @@ export function sampleRunnerHorse(name: string, i: number): Horse {
     id: `sample-runner-${i + 1}`, name, trainedIn: "JP", bornIn: "JP", foaled: `202${1 + (i % 3)}-04-0${1 + (i % 9)}`, coat: null, sex: i % 4 === 3 ? "F" : "M",
     sire: SIRES[i % SIRES.length], dam: DAMS[i % DAMS.length], bms: BMS[i % BMS.length], sireSire: "", sireDam: "", damDam: "", owner: "", trainer: "",
     photos: { keys: [], index: 0, auto: false, seconds: 5, since: 0 },
-    silks: SILKS[(i * 7) % SILKS.length][0],
+    silks: SILKS[i % SILKS.length],
     record: { starts: 0, first: 0, second: 0, third: 0 }, earnings: null, currency: "JPY", races: [], view: newHorseView(),
   };
 }
