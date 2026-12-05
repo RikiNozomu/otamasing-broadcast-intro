@@ -10,7 +10,7 @@ import type { Horse } from "../../lib/horses";
 import { boxColors, numberFont } from "@otamasing/broadcast-shared/lib/colors";
 import { horseFor, jockeyFor, pedigreeLines, stallOf, useIntroRunner } from "../../lib/intro";
 import { useImage } from "../../lib/images";
-import { changeColor } from "../../lib/labels";
+import { changeColor, SEX_BG } from "../../lib/labels";
 import { useData } from "../../lib/store";
 import { cx } from "@otamasing/broadcast-shared/lib/cx";
 import { Flag } from "@otamasing/broadcast-shared/components/Flag";
@@ -127,6 +127,9 @@ function RunnerInfo({ race, h, leaving }: { race: Race; h: Runner; leaving: bool
         <motion.div className="flex min-w-0 flex-1 items-center gap-4" initial={{ y: 170 }} animate={leaving ? { y: 170 } : { y: 0, transition: { duration: 0.5, ease: EASE, delay: 0.42 } }} exit={{ y: 170, transition: { duration: 0.25, ease: EASE } }}>
           {S.show.horseFlag && <Flag code={h.horseCountry} className="h-[44px] w-[66px]" />}
           <FitText className="font-display text-[128px] leading-none font-bold tracking-[-.005em] text-white"><span data-testid="horse-name">{h.name.toUpperCase()}</span></FitText>
+          {(h.age != null || h.sex != null) && (
+            <span data-testid="age-sex" className="grid h-[76px] min-w-[120px] flex-none place-items-center rounded-full px-5 font-display text-[60px] leading-none font-bold text-scene" style={{ background: h.sex ? SEX_BG[h.sex] : "#FFFFFF" }}>{h.age ?? ""}{h.sex ?? ""}</span>
+          )}
         </motion.div>
       </div>
       {/* bottom right: pedigree | horse weight */}

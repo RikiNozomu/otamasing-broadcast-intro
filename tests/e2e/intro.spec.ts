@@ -260,6 +260,12 @@ test("runner intro goes through the field in gate order; STARTING GATE lists eve
   await expect(runner.getByTestId("pedigree")).toContainText(/example sire.*×.*paper princess.*by old champion/i);
   // the change sits right after the weight; the label says what the number is
   await expect(runner.getByTestId("horse-weight")).toContainText(/^440\s*\(-8\)\s*HORSE WEIGHT \(KG\)$/);
+  // age + sex chip after the name, coloured by sex; the weight loss in light blue
+  await expect(runner.getByTestId("age-sex")).toHaveText("3C");
+  await expect(runner.getByTestId("age-sex")).toHaveCSS("background-color", "rgb(156, 200, 242)");
+  await expect(runner.getByTestId("horse-weight-change")).toHaveCSS("color", "rgb(124, 196, 255)");
+  await overlay.waitForTimeout(1500);
+  await overlay.screenshot({ path: "test-results/intro-runner-age-sex.png" });
   await expect(scene.getByTestId("gate-band")).toHaveAttribute("data-stall", "1");
   // the rail post stands beside stall 1 ...
   const postX = async () => Math.round((await scene.getByTestId("gate-post").boundingBox())?.x ?? NaN);
