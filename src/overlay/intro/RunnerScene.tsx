@@ -10,6 +10,7 @@ import type { Horse } from "../../lib/horses";
 import { boxColors, numberFont } from "@otamasing/broadcast-shared/lib/colors";
 import { horseFor, jockeyFor, pedigreeLines, stallOf, useIntroRunner } from "../../lib/intro";
 import { useImage } from "../../lib/images";
+import { changeColor } from "../../lib/labels";
 import { useData } from "../../lib/store";
 import { cx } from "@otamasing/broadcast-shared/lib/cx";
 import { Flag } from "@otamasing/broadcast-shared/components/Flag";
@@ -146,7 +147,7 @@ function RunnerInfo({ race, h, leaving }: { race: Race; h: Runner; leaving: bool
             {/* the weight with its change right after it, e.g. 486 (+4) */}
             <span className="flex items-baseline gap-1.5 whitespace-nowrap">
               <span className="text-[86px]">{h.horseWeight}</span>
-              {h.horseWeightChange != null && <span data-testid="horse-weight-change" className="text-[36px] font-semibold">({signed(h.horseWeightChange)})</span>}
+              {h.horseWeightChange != null && <span data-testid="horse-weight-change" className="text-[36px] font-semibold" style={{ color: changeColor(h.horseWeightChange) }}>({signed(h.horseWeightChange)})</span>}
             </span>
             <span className="text-[20px] tracking-[.08em] whitespace-nowrap">HORSE WEIGHT (KG)</span>
           </div>

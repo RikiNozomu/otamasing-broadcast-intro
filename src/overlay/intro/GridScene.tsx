@@ -7,6 +7,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { lazy, Suspense, type CSSProperties } from "react";
 import type { Race, Runner } from "../../lib/model";
+import { changeColor, SEX_BG } from "../../lib/labels";
 import { boxColors, drawOf, boxExtra, numberFont } from "@otamasing/broadcast-shared/lib/colors";
 import { gridPage, horseFor, stallOf } from "../../lib/intro";
 import { courseOf } from "../../lib/venues";
@@ -40,8 +41,9 @@ export function GridScene({ race }: { race: Race }) {
   // over the 3D course the bands turn to glass so the course shows through
   const glass = g.backdrop === "course" && !!courseOf(race);
   const anyHorseWeight = show.horseWeight && race.runners.some((h) => h.horseWeight != null);
+  const anyAgeSex = show.ageSex && race.runners.some((h) => h.age != null || h.sex != null);
   const anyWeight = show.weight && race.runners.some((h) => h.weight != null);
-  const cols = [show.draw ? `${box}px` : null, show.number ? `${box}px` : null, show.silks ? `${Math.round(rowH * 1.5)}px` : null, "minmax(0,1.25fr)",
+  const cols = [show.draw ? `${box}px` : null, show.number ? `${box}px` : null, show.silks ? `${Math.round(rowH * 1.5)}px` : null, "minmax(0,1.25fr)", anyAgeSex ? `${Math.round(font * 2.4)}px` : null,
     anyHorseWeight ? `${Math.round(font * 5.6)}px` : null, show.jockey ? "minmax(0,.9fr)" : null, anyWeight ? `${Math.round(font * 3.4)}px` : null].filter(Boolean).join(" ");
 
   const row = (h: Runner, i: number) => {
@@ -69,10 +71,17 @@ export function GridScene({ race }: { race: Race }) {
           {S.show.horseFlag && <Flag code={h.horseCountry} className="h-[.7em] w-[1.05em]" />}
           <FitText>{h.name.toUpperCase()}</FitText>
         </span>
+        {anyAgeSex && (
+          <span data-testid="age-sex" className="flex h-full items-center justify-center bg-band">
+            {(h.age != null || h.sex != null) && (
+              <span className="inline-flex h-[78%] min-w-[1.8em] items-center justify-center rounded-full px-[.3em] font-display font-bold leading-none text-scene" style={{ background: h.sex ? SEX_BG[h.sex] : "#FFFFFF", fontSize: "0.9em" }}>{h.age ?? ""}{h.sex ?? ""}</span>
+            )}
+          </span>
+        )}
         {anyHorseWeight && (
           <span data-testid="horse-weight" className="flex h-full items-center justify-center gap-1.5 bg-band font-display font-bold whitespace-nowrap">
             {h.horseWeight != null && <>{h.horseWeight}<span className="text-[.62em] font-medium text-white/80">KG</span></>}
-            {h.horseWeight != null && h.horseWeightChange != null && <span className="text-[.7em] font-medium">({signed(h.horseWeightChange)})</span>}
+            {h.horseWeight != null && h.horseWeightChange != null && <span className="text-[.7em] font-medium" style={{ color: changeColor(h.horseWeightChange) }}>({signed(h.horseWeightChange)})</span>}
           </span>
         )}
         {show.jockey && (

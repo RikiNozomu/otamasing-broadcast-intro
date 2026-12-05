@@ -8,9 +8,12 @@ const JOCKEYS: [string, string][] = [["A. Sample", "JP"], ["B. Example", "JP"], 
 const FAVS = [9, 4, 12, 1, 15, 7, 11, 3, 14, 2, 16, 8, 13, 6, 18, 5, 17, 10];
 const HC: Record<number, string> = { 2: "GB", 4: "US", 6: "FR", 9: "AU", 13: "IE", 16: "AR" };
 
+const AGE_SEX = [[3, "C"], [4, "H"], [3, "F"], [5, "M"], [6, "G"], [4, "G"], [5, "H"], [4, "M"]] as const;
+
 export const sampleRunner = (i: number): Runner => ({
   number: i + 1, draw: null, name: NAMES[i % NAMES.length], jockey: JOCKEYS[i % 18][0],
   horseCountry: HC[i] ?? "JP", jockeyCountry: JOCKEYS[i % 18][1], fav: FAVS[i] ?? null, scratched: false,
+  age: AGE_SEX[i % AGE_SEX.length][0], sex: AGE_SEX[i % AGE_SEX.length][1],
   horseWeight: 440 + ((i * 37) % 90), horseWeightChange: ((i * 5) % 17) - 8, weight: 54 + ((i * 3) % 7) * 0.5,
   finish: null, outcome: null, time: "", margin: "",
 });

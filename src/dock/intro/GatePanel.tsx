@@ -9,7 +9,7 @@ import { Switch } from "@otamasing/broadcast-shared/components/Switch";
 import { GatePages } from "./QuickIntro";
 import { setIntro } from "./shared";
 
-const COLS = [["draw", "ซอง (DRAW)"], ["number", "เบอร์ (NO.)"], ["silks", "สีเสื้อ"], ["horseWeight", "น้ำหนักม้า"], ["jockey", "ชื่อจ็อกกี้"], ["weight", "น้ำหนักจ็อกกี้"]] as const;
+const COLS = [["draw", "ซอง (DRAW)"], ["number", "เบอร์ (NO.)"], ["silks", "สีเสื้อ"], ["ageSex", "อายุ+เพศ"], ["horseWeight", "น้ำหนักม้า"], ["jockey", "ชื่อจ็อกกี้"], ["weight", "น้ำหนักจ็อกกี้"]] as const;
 
 export function GatePanel({ race }: { race: Race }) {
   const d = useData();

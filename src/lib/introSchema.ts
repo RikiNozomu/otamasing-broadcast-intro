@@ -115,6 +115,7 @@ export const GridViewSchema = z.object({
     draw: z.boolean().default(true),
     number: z.boolean().default(true),
     silks: z.boolean().default(true),
+    ageSex: z.boolean().default(true),
     horseWeight: z.boolean().default(true),
     jockey: z.boolean().default(true),
     weight: z.boolean().default(true),
