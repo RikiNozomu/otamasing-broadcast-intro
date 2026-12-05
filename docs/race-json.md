@@ -39,7 +39,7 @@
 | `name` | string | (ต้องมี) | ชื่อรายการ (ภาษาอังกฤษ ขึ้นเป็นตัวใหญ่บนการ์ด) |
 | `jpName` | string | `""` | ไม่แสดงในเวอร์ชัน compact (เก็บไว้ให้ไฟล์ใช้ร่วมกับ otamasing-broadcast ได้) |
 | `subtitle` | string | `""` | ไม่แสดงในเวอร์ชัน compact (เก็บไว้ให้ไฟล์ใช้ร่วมกับ otamasing-broadcast ได้) |
-| `grade` | `"G1"` `"G2"` `"G3"` `"L"` หรือ `null` | `null` | เกรด (`"L"` = Listed) |
+| `grade` | `"G1"` `"G2"` `"G3"` `"L"` `"OP"` หรือ `null` | `null` | เกรด (`"L"` = Listed, `"OP"` = Open ป้ายสีเทา) |
 | `jump` | boolean | `false` | รายการวิบาก (ป้ายเกรดขึ้นต้น `J-`) |
 | `class` | `"2YO"` `"2YO_F"` `"3YO"` `"FM"` หรือ `null` | `null` | ป้าย Class: 2YO (ฟ้า), 2YO ตัวเมีย (ชมพู), 3YO (ฟ้า), F&M (ชมพู) |
 | `surface` | `"Turf"` `"Dirt"` `"Jump"` | `"Turf"` | พื้นสนาม |

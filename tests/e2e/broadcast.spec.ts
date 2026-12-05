@@ -42,6 +42,16 @@ test("a scene button switches the overlay with a transition; the row itself open
   await expect(overlay.locator("[data-layer][data-active='course:sample-10']")).toHaveCount(1);
 });
 
+test("an Open race shows a grey OP badge on the STARTING GATE header", async ({ context }) => {
+  const { dock, overlay } = await open(context);
+  await gateOn(dock);
+  await dock.getByRole("button", { name: "แก้ไข 11R Sample Cup" }).click();
+  await dock.locator("#f-grade").selectOption({ label: "Open (OP)" });
+  const grade = live(overlay).getByTestId("grid-scene").getByTestId("grade");
+  await expect(grade).toHaveText("OP");
+  await expect(grade).toHaveCSS("background-color", "rgb(142, 142, 142)");
+});
+
 test("edits in the dock reach the STARTING GATE: horse name, flags, toggles", async ({ context }) => {
   const { dock, overlay } = await open(context);
   await gateOn(dock);
