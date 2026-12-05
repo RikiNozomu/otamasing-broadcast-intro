@@ -125,11 +125,16 @@ function RunnerInfo({ race, h, leaving }: { race: Race; h: Runner; leaving: bool
           <HorseSilks horse={horse} className="h-full w-full" />
         </motion.span>
         <motion.div className="flex min-w-0 flex-1 items-center gap-4" initial={{ y: 170 }} animate={leaving ? { y: 170 } : { y: 0, transition: { duration: 0.5, ease: EASE, delay: 0.42 } }} exit={{ y: 170, transition: { duration: 0.25, ease: EASE } }}>
-          {S.show.horseFlag && <Flag code={h.horseCountry} className="h-[44px] w-[66px]" />}
-          <FitText className="font-display text-[128px] leading-none font-bold tracking-[-.005em] text-white"><span data-testid="horse-name">{h.name.toUpperCase()}</span></FitText>
-          {(h.age != null || h.sex != null) && (
-            <span data-testid="age-sex" className="grid h-[76px] min-w-[120px] flex-none place-items-center rounded-full px-5 font-display text-[60px] leading-none font-bold text-scene" style={{ background: h.sex ? SEX_BG[h.sex] : "#FFFFFF" }}>{h.age ?? ""}{h.sex ?? ""}</span>
+          {/* the age+sex chip sits above the horse's flag */}
+          {(S.show.horseFlag || h.age != null || h.sex != null) && (
+            <span className="grid flex-none justify-items-center gap-2">
+              {(h.age != null || h.sex != null) && (
+                <span data-testid="age-sex" className="grid h-[44px] min-w-[72px] place-items-center rounded-full px-3 font-display text-[34px] leading-none font-bold text-scene" style={{ background: h.sex ? SEX_BG[h.sex] : "#FFFFFF" }}>{h.age ?? ""}{h.sex ?? ""}</span>
+              )}
+              {S.show.horseFlag && <Flag code={h.horseCountry} className="h-[44px] w-[66px]" />}
+            </span>
           )}
+          <FitText className="font-display text-[128px] leading-none font-bold tracking-[-.005em] text-white"><span data-testid="horse-name">{h.name.toUpperCase()}</span></FitText>
         </motion.div>
       </div>
       {/* bottom right: pedigree | horse weight */}
