@@ -44,7 +44,7 @@ export function GridScene({ race }: { race: Race }) {
   const anyAgeSex = show.ageSex && race.runners.some((h) => h.age != null || h.sex != null);
   const anyWeight = show.weight && race.runners.some((h) => h.weight != null);
   const cols = [show.draw ? `${box}px` : null, show.number ? `${box}px` : null, show.silks ? `${Math.round(rowH * 1.5)}px` : null, "minmax(0,1.25fr)", anyAgeSex ? `${Math.round(font * 2.4)}px` : null,
-    anyHorseWeight ? `${Math.round(font * 5.6)}px` : null, show.jockey ? "minmax(0,.9fr)" : null, anyWeight ? `${Math.round(font * 3.4)}px` : null].filter(Boolean).join(" ");
+    anyHorseWeight ? `${Math.round(font * 4.4)}px` : null, show.jockey ? "minmax(0,.9fr)" : null, anyWeight ? `${Math.round(font * 2.4)}px` : null].filter(Boolean).join(" ");
 
   const row = (h: Runner, i: number) => {
     const horse = horseFor(d, h.name);
@@ -80,7 +80,7 @@ export function GridScene({ race }: { race: Race }) {
         )}
         {anyHorseWeight && (
           <span data-testid="horse-weight" className="flex h-full items-center justify-center gap-1.5 bg-band font-display font-bold whitespace-nowrap">
-            {h.horseWeight != null && <>{h.horseWeight}<span className="text-[.62em] font-medium text-white/80">KG</span></>}
+            {h.horseWeight}
             {h.horseWeight != null && h.horseWeightChange != null && <span className="text-[.7em] font-medium" style={{ color: changeColor(h.horseWeightChange) }}>({signed(h.horseWeightChange)})</span>}
           </span>
         )}
@@ -92,7 +92,7 @@ export function GridScene({ race }: { race: Race }) {
         )}
         {anyWeight && (
           <span data-testid="weight" className="flex h-full items-center justify-center gap-1 bg-yellow font-display font-bold whitespace-nowrap text-navy">
-            {h.weight != null && <>{h.weight.toFixed(1)}<span className="text-[.62em]">KG</span></>}
+            {h.weight?.toFixed(1)}
           </span>
         )}
       </motion.div>
