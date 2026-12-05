@@ -15,7 +15,7 @@ export { SCHEMES, type Scheme };
 /** "stripes" = the F1-style sweep of slanted bands (the default here); the others come from the compact site. */
 export const TRANSITIONS = ["stripes", "wipe", "slide", "fade", "none"] as const;
 export type Transition = (typeof TRANSITIONS)[number];
-export const GRADES = ["G1", "G2", "G3", "L"] as const;
+export const GRADES = ["G1", "G2", "G3", "L", "OP"] as const;
 export type Grade = (typeof GRADES)[number];
 /** Race class pills: label and colour (blue for age, pink for fillies/mares). */
 export const CLASSES = {
