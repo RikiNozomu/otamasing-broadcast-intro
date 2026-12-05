@@ -260,6 +260,12 @@ test("runner intro goes through the field in gate order; STARTING GATE lists eve
   await expect(runner.getByTestId("pedigree")).toContainText(/example sire.*×.*paper princess.*by old champion/i);
   // the change sits right after the weight; the label says what the number is
   await expect(runner.getByTestId("horse-weight")).toContainText(/^440\s*\(-8\)\s*HORSE WEIGHT \(KG\)$/);
+  // age + sex chip after the name, coloured by sex; the weight loss in light blue
+  await expect(runner.getByTestId("age-sex")).toHaveText("3C");
+  await expect(runner.getByTestId("age-sex")).toHaveCSS("background-color", "rgb(156, 200, 242)");
+  await expect(runner.getByTestId("horse-weight-change")).toHaveCSS("color", "rgb(124, 196, 255)");
+  await overlay.waitForTimeout(1500);
+  await overlay.screenshot({ path: "test-results/intro-runner-age-sex.png" });
   await expect(scene.getByTestId("gate-band")).toHaveAttribute("data-stall", "1");
   // the rail post stands beside stall 1 ...
   const postX = async () => Math.round((await scene.getByTestId("gate-post").boundingBox())?.x ?? NaN);
@@ -382,4 +388,29 @@ test("course scene: every Japanese G1 / JpnI course is there, picked from the ra
   // every venue is in the list
   for (const name of ["Chukyo", "Funabashi", "Hanshin", "Kanazawa", "Kawasaki", "Kyoto", "Morioka", "Nakayama", "Ohi", "Tokyo", "Urawa"])
     await expect(dock.locator("#c-venue option", { hasText: `${name} Racecourse` })).toHaveCount(1);
+});
+
+test("STARTING GATE: age + sex between the horse and its body weight, coloured by sex; body weight change red / blue", async ({ context }) => {
+  const { dock, overlay } = await open(context);
+  await dock.getByRole("button", { name: "ตั้งGate 11R Sample Cup เป็น Active" }).click();
+  const grid = live(overlay).getByTestId("grid-scene");
+  const row = grid.locator("[data-no='1']");
+  await expect(row.getByTestId("age-sex")).toHaveText("3C");
+  await expect(row.locator("[data-testid=age-sex] span")).toHaveCSS("background-color", "rgb(156, 200, 242)");
+  // columns in order: horse, age+sex, horse weight
+  const order = await row.locator(":scope > span").evaluateAll((els) => els.map((e) => e.getAttribute("data-testid")));
+  expect(order.indexOf("age-sex")).toBe(order.indexOf("horse") + 1);
+  expect(order.indexOf("horse-weight")).toBe(order.indexOf("age-sex") + 1);
+  await expect(grid.locator("[data-no='4'] [data-testid=age-sex] span")).toHaveCSS("background-color", "rgb(244, 169, 182)");
+  await expect(grid.locator("[data-no='5'] [data-testid=age-sex] span")).toHaveCSS("background-color", "rgb(185, 192, 207)");
+  // sample: horse 1 lost 8 kg (blue), horse 3 gained 2 kg (red)
+  await expect(row.locator("[data-testid=horse-weight] span").last()).toHaveCSS("color", "rgb(124, 196, 255)");
+  await expect(grid.locator("[data-no='3'] [data-testid=horse-weight] span").last()).toHaveCSS("color", "rgb(255, 107, 107)");
+  await expect(grid.locator("[data-no]").first()).toHaveCSS("opacity", "1", { timeout: 5000 });
+  await overlay.waitForTimeout(1500);
+  await overlay.screenshot({ path: "test-results/intro-gate-age-sex.png" });
+  await dock.getByRole("tab", { name: "การแข่งขัน" }).click();
+  await dock.locator("#sub-grid").click();
+  await dock.getByTestId("gate-show-ageSex").click();
+  await expect(grid.getByTestId("age-sex")).toHaveCount(0);
 });

@@ -28,6 +28,10 @@ export type RaceClass = keyof typeof CLASSES;
 export const SURFACES = ["Turf", "Dirt", "Jump"] as const;
 export const OUTCOMES = ["dnf", "dq"] as const;
 export type Outcome = (typeof OUTCOMES)[number];
+/** Sex letter of a runner, as in "3G": colt, filly, horse (entire), mare, gelding. */
+export const SEXES = ["C", "F", "H", "M", "G"] as const;
+export type Sex = (typeof SEXES)[number];
+export const SEX_TH: Record<Sex, string> = { C: "ผู้ (≤4 ปี)", F: "เมีย (≤4 ปี)", H: "ผู้", M: "เมีย", G: "ตอน" };
 
 const hex = z.string().regex(/^#[0-9A-Fa-f]{6}$/, "สีต้องเป็น #RRGGBB");
 /** ISO 3166 alpha-2 code ("JP", "GB"...) or "" for no flag. */
@@ -41,6 +45,9 @@ export const RunnerSchema = z.object({
   horseCountry: z.union([country, z.literal("MIHO"), z.literal("RITTO")]).default(""),
   jockeyCountry: country.default(""),
   fav: z.number().int().min(1).max(MAX_RUNNERS).nullable().default(null),
+  /** Age in years and sex letter, shown together as "3G" (same fields as broadcast compact). */
+  age: z.number().int().min(1).max(30).nullable().default(null),
+  sex: z.enum(SEXES).nullable().default(null),
   /** The horse's body weight in kg (e.g. 486) and its change since the last race (e.g. +4), shown on the racecard. */
   horseWeight: z.number().int().min(200).max(800).nullable().default(null),
   horseWeightChange: z.number().int().min(-99).max(99).nullable().default(null),

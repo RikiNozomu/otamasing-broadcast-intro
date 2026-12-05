@@ -4,7 +4,7 @@
  */
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
-import { exportFile, parseActive, GRADES, MAX_RUNNERS, MIN_RUNNERS, SURFACES, type Grade, type Race, type Runner, type Scheme, type Style } from "../lib/model";
+import { exportFile, parseActive, GRADES, MAX_RUNNERS, MIN_RUNNERS, SEXES, SEX_TH, SURFACES, type Grade, type Race, type Runner, type Scheme, type Style } from "../lib/model";
 import { customPair, US } from "@otamasing/broadcast-shared/lib/colors";
 import { ExportPanel } from "./ExportPanel";
 import { cx } from "@otamasing/broadcast-shared/lib/cx";
@@ -125,6 +125,14 @@ export function EditTab({ editing, setEditing }: { editing: string | null; setEd
                   <FlagPicker label={`ธงจ็อกกี้เบอร์ ${h.number}`} value={h.jockeyCountry} onChange={(c) => setRunner(i, { jockeyCountry: c })} />
                   <input className={cx(inputClass, "px-0.5 text-center")} type="number" min={30} max={80} step={0.5} aria-label={`น้ำหนักจ็อกกี้เบอร์ ${h.number}`} title="น้ำหนักจ็อกกี้ (กก.)" placeholder="กก." value={h.weight ?? ""} onChange={(e) => setRunner(i, { weight: e.target.value ? Math.round(+e.target.value * 2) / 2 : null })} />
                   <span />
+                  <span className="text-center text-[10px] text-ink-muted">อายุ</span>
+                  <div className="col-span-4 flex items-center gap-1">
+                    <input className={cx(inputClass, "w-14")} type="number" min={1} max={30} aria-label={`อายุม้าเบอร์ ${h.number}`} title="อายุ (ปี)" placeholder="อายุ" value={h.age ?? ""} onChange={(e) => setRunner(i, { age: e.target.value ? Math.min(30, Math.max(1, Math.round(+e.target.value))) : null })} />
+                    <select className={cx(inputClass, "w-auto")} aria-label={`เพศม้าเบอร์ ${h.number}`} title="เพศ" value={h.sex ?? ""} onChange={(e) => setRunner(i, { sex: (e.target.value || null) as Runner["sex"] })}>
+                      <option value="">เพศ –</option>
+                      {SEXES.map((x) => <option key={x} value={x}>{x} · {SEX_TH[x]}</option>)}
+                    </select>
+                  </div>
                   <span className="text-center text-[10px] text-ink-muted">ตัวม้า</span>
                   <div className="col-span-4 flex items-center gap-1">
                     <input className={cx(inputClass, "w-20")} type="number" min={200} max={800} aria-label={`น้ำหนักตัวม้าเบอร์ ${h.number}`} title="น้ำหนักตัวม้า (กก.)" placeholder="น้ำหนักตัว กก." value={h.horseWeight ?? ""} onChange={(e) => setRunner(i, { horseWeight: e.target.value ? Math.round(+e.target.value) : null })} />
@@ -134,7 +142,7 @@ export function EditTab({ editing, setEditing }: { editing: string | null; setEd
               ))}
             </div>
             <div className="flex flex-wrap gap-1.5">
-              <Button disabled={n >= MAX_RUNNERS} onClick={() => updateRace(race.id, (r) => ({ ...r, runners: [...r.runners, { number: Math.max(...r.runners.map((x) => x.number)) + 1, draw: null, name: "", jockey: "", horseCountry: "", jockeyCountry: "", fav: null, horseWeight: null, horseWeightChange: null, weight: null, scratched: false, finish: null, outcome: null, time: "", margin: "" }] }))}>+ เพิ่มม้า</Button>
+              <Button disabled={n >= MAX_RUNNERS} onClick={() => updateRace(race.id, (r) => ({ ...r, runners: [...r.runners, { number: Math.max(...r.runners.map((x) => x.number)) + 1, draw: null, name: "", jockey: "", horseCountry: "", jockeyCountry: "", fav: null, age: null, sex: null, horseWeight: null, horseWeightChange: null, weight: null, scratched: false, finish: null, outcome: null, time: "", margin: "" }] }))}>+ เพิ่มม้า</Button>
               <Button disabled={n <= MIN_RUNNERS} onClick={() => updateRace(race.id, (r) => ({ ...r, runners: r.runners.slice(0, -1) }))}>− ลบตัวท้าย</Button>
             </div>
           </Section>

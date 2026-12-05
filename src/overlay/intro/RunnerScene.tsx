@@ -10,6 +10,7 @@ import type { Horse } from "../../lib/horses";
 import { boxColors, numberFont } from "@otamasing/broadcast-shared/lib/colors";
 import { horseFor, jockeyFor, pedigreeLines, stallOf, useIntroRunner } from "../../lib/intro";
 import { useImage } from "../../lib/images";
+import { changeColor, SEX_BG } from "../../lib/labels";
 import { useData } from "../../lib/store";
 import { cx } from "@otamasing/broadcast-shared/lib/cx";
 import { Flag } from "@otamasing/broadcast-shared/components/Flag";
@@ -124,7 +125,15 @@ function RunnerInfo({ race, h, leaving }: { race: Race; h: Runner; leaving: bool
           <HorseSilks horse={horse} className="h-full w-full" />
         </motion.span>
         <motion.div className="flex min-w-0 flex-1 items-center gap-4" initial={{ y: 170 }} animate={leaving ? { y: 170 } : { y: 0, transition: { duration: 0.5, ease: EASE, delay: 0.42 } }} exit={{ y: 170, transition: { duration: 0.25, ease: EASE } }}>
-          {S.show.horseFlag && <Flag code={h.horseCountry} className="h-[44px] w-[66px]" />}
+          {/* the age+sex chip sits above the horse's flag */}
+          {(S.show.horseFlag || h.age != null || h.sex != null) && (
+            <span className="grid flex-none justify-items-center gap-2">
+              {(h.age != null || h.sex != null) && (
+                <span data-testid="age-sex" className="grid h-[44px] min-w-[72px] place-items-center rounded-full px-3 font-display text-[34px] leading-none font-bold text-scene" style={{ background: h.sex ? SEX_BG[h.sex] : "#FFFFFF" }}>{h.age ?? ""}{h.sex ?? ""}</span>
+              )}
+              {S.show.horseFlag && <Flag code={h.horseCountry} className="h-[44px] w-[66px]" />}
+            </span>
+          )}
           <FitText className="font-display text-[128px] leading-none font-bold tracking-[-.005em] text-white"><span data-testid="horse-name">{h.name.toUpperCase()}</span></FitText>
         </motion.div>
       </div>
@@ -146,7 +155,7 @@ function RunnerInfo({ race, h, leaving }: { race: Race; h: Runner; leaving: bool
             {/* the weight with its change right after it, e.g. 486 (+4) */}
             <span className="flex items-baseline gap-1.5 whitespace-nowrap">
               <span className="text-[86px]">{h.horseWeight}</span>
-              {h.horseWeightChange != null && <span data-testid="horse-weight-change" className="text-[36px] font-semibold">({signed(h.horseWeightChange)})</span>}
+              {h.horseWeightChange != null && <span data-testid="horse-weight-change" className="text-[36px] font-semibold" style={{ color: changeColor(h.horseWeightChange) }}>({signed(h.horseWeightChange)})</span>}
             </span>
             <span className="text-[20px] tracking-[.08em] whitespace-nowrap">HORSE WEIGHT (KG)</span>
           </div>
