@@ -14,7 +14,7 @@
     "schema": "node --experimental-strip-types scripts/build-schema.ts"
   },
   "dependencies": {
-    "@otamasing/broadcast-shared": "github:RikiNozomu/otamasing-broadcast-shared#0d62a1ab55527559cd0398087d51dbccb8147a3f",
+    "@otamasing/broadcast-shared": "github:RikiNozomu/otamasing-broadcast-shared#a8399bc118820f9580a7402934bfcba24f23e4f2",
     "fflate": "0.8.2",
     "flag-icons": "7.2.3",
     "motion": "14.4.0",
