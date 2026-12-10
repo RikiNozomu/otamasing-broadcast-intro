@@ -300,6 +300,27 @@ VENUES = {
         ],
         "outline": ["569340303", "569340304", "569340305", "569340309", "569340311"],
     },
+    # Sha Tin (Hong Kong): HKJC course facts (turf A course 1,899 m round with a 430 m home straight; all weather track
+    # 1,555 m round, 365 m straight), flat. Turf = OSM multipolygon 3726255: its inner way 280241765 is the inside rail;
+    # the all weather track (3726056) has inner way 280220609. Right-handed; Grandstand I faces the home straight.
+    "sha-tin": {
+        "name": "Sha Tin Racecourse",
+        "facts": "HKJC (hkjc.com)",
+        "city": "Sha Tin, New Territories",
+        "country": "HK",
+        "timezone": "Asia/Hong_Kong",
+        "bbox": [114.196, 22.394, 114.214, 22.410],
+        "direction": "right",
+        "aliases": ["shatin", "st"],
+        "stands": "775258668",
+        "tracks": [
+            {"id": "turf", "label": "Turf", "surface": "Turf", "rails": ["280241765"], "offset": 4,
+             "length": 1899.0, "homestretch": 430.0, "height": 0},
+            {"id": "awt", "label": "All Weather", "surface": "Dirt", "rails": ["280220609"], "offset": 3,
+             "length": 1555.0, "homestretch": 365.0, "height": 0},
+        ],
+        "outline": ["280241764", "280241765", "280220608", "280220609"],
+    },
 }
 
 STEP = 2.0  # metres between points of the running line before simplifying

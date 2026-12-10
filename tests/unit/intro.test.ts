@@ -84,12 +84,18 @@ describe("every Japanese G1 / JpnI course", () => {
 
   it("has the JRA courses with G1s and the NAR courses with JpnIs", () => {
     expect(VENUES.map((v) => v.id).sort()).toEqual(
-      ["chukyo", "funabashi", "hanshin", "kanazawa", "kawasaki", "kyoto", "morioka", "nakayama", "ohi", "tokyo", "urawa"]);
+      ["chukyo", "funabashi", "hanshin", "kanazawa", "kawasaki", "kyoto", "morioka", "nakayama", "ohi", "sha-tin", "tokyo", "urawa"]);
     expect(venue("tokyo").direction).toBe("left");
     expect(venue("nakayama").direction).toBe("right");
     expect(venue("ohi").direction).toBe("right");
     expect(venue("kawasaki").direction).toBe("left");
     expect(venue("kanazawa").direction).toBe("right");
+  });
+  it("finds Sha Tin (Hong Kong) from a race card's course name", () => {
+    expect(find("Sha Tin", "Turf", 2400)?.track.id).toBe("turf");
+    expect(find("Sha Tin", "Dirt", 1650)?.track.id).toBe("awt");
+    expect(venue("sha-tin").direction).toBe("right");
+    expect(track("sha-tin", "turf").length).toBe(1899);
   });
   it("every track: home, back and four corners in running order from the post, a hill within the height difference", () => {
     for (const v of VENUES) for (const t of v.tracks) {
