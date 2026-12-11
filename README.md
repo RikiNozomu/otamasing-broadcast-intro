@@ -1,4 +1,4 @@
-# โอตะม้าซิ่ง Broadcast Intro
+# สนทนาม้าซิ่ง Broadcast Intro
 
 ชุดฉาก Intro ก่อนการแข่งขันแบบ F1 "Intro Package & Starting Grid" สำหรับถ่ายทอดสดใน OBS ต่อยอดจาก [otamasing-broadcast-compact](https://github.com/RikiNozomu/otamasing-broadcast-compact) (หน้าตาและรูปแบบไฟล์ JSON เดียวกัน) เว็บนี้มีแค่ฉาก Intro 3 ฉากกับหน้าเปล่า หน้าแรก การ์ดรายชื่อม้า หน้าผล และหน้าข้อมูลม้าใช้ใน compact ไฟล์ JSON ย้ายไปมาระหว่างสองเว็บได้ทั้งสองทาง (ช่องของ compact เก็บไว้ครบ):
 
@@ -51,4 +51,4 @@ Stack: Vite + React + TypeScript, [Tailwind CSS v4](https://tailwindcss.com), [M
 
 - รูปสนาม: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL) ตัวเลขสนาม (ความยาวรอบ ทางตรง ความชัน) และสถิติ: JRA (Tokyo, Nakayama, Kyoto, Hanshin, Chukyo) และ [keiba.go.jp](https://www.keiba.go.jp/guide/course/) (Ohi, Kawasaki, Funabashi, Urawa, Morioka, Kanazawa) ความสูงต่ำตลอดลู่: แผนภาพ Course Undulation ของ [JRA](https://japanracing.jp/en/racing/go_racing/jra_racecourses/course_details/kyoto.html) สนาม NAR เป็นพื้นราบ ยกเว้น Morioka ที่ไม่มีแผนภาพทางการ จึงใช้ค่าประมาณจากคำอธิบายของ keiba.go.jp (เนินสูงราว 4.4 ม.)
 - เส้นโลก: [Natural Earth](https://www.naturalearthdata.com) (public domain)
-- ฟอนต์ Otamasing Display / Otamasing Sans (OFL), โลโก้, วิดีโอฉากหลัง, ไอคอนสภาพอากาศ, ธง และสีเบอร์/ซอง มาจากแพ็กเกจกลาง [otamasing-broadcast-shared](https://github.com/RikiNozomu/otamasing-broadcast-shared) ธงจาก [flag-icons](https://github.com/lipis/flag-icons) (MIT)
+- ฟอนต์ Talkmazing Display / Talkmazing Sans (OFL), โลโก้, วิดีโอฉากหลัง, ไอคอนสภาพอากาศ, ธง และสีเบอร์/ซอง มาจากแพ็กเกจกลาง [otamasing-broadcast-shared](https://github.com/RikiNozomu/otamasing-broadcast-shared) ธงจาก [flag-icons](https://github.com/lipis/flag-icons) (MIT)

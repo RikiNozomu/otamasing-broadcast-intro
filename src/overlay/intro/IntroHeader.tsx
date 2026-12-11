@@ -4,11 +4,11 @@
  */
 import { motion } from "motion/react";
 import type { Race } from "../../lib/model";
-import { GRADE_COLOR } from "@otamasing/broadcast-shared/lib/colors";
+import { GRADE_COLOR } from "@talkmazing/broadcast-shared/lib/colors";
 import { gradeLabel } from "../../lib/labels";
-import { cx } from "@otamasing/broadcast-shared/lib/cx";
-import { Logo } from "@otamasing/broadcast-shared/components/Logo";
-import { FitText } from "@otamasing/broadcast-shared/components/FitText";
+import { cx } from "@talkmazing/broadcast-shared/lib/cx";
+import { Logo } from "@talkmazing/broadcast-shared/components/Logo";
+import { FitText } from "@talkmazing/broadcast-shared/components/FitText";
 import { pill } from "../RaceBackdrop";
 import { useLeaving } from "../leaving";
 

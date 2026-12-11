@@ -4,7 +4,7 @@ import { zodToJsonSchema } from "zod-to-json-schema";
 import { FileSchema } from "../src/lib/model.ts";
 
 export function buildSchema() {
-  const schema = zodToJsonSchema(FileSchema, { name: "OtamasingBroadcastFile", $refStrategy: "none", effectStrategy: "input", target: "jsonSchema7" });
+  const schema = zodToJsonSchema(FileSchema, { name: "TalkmazingBroadcastFile", $refStrategy: "none", effectStrategy: "input", target: "jsonSchema7" });
   return JSON.stringify(schema, null, 2) + "\n";
 }
 

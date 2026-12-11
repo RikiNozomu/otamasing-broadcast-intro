@@ -331,7 +331,7 @@ def fetch(vid: str, bbox) -> Path:
     p = CACHE / f"{vid}.osm"
     if not p.exists():
         url = "https://api.openstreetmap.org/api/0.6/map?bbox=" + ",".join(map(str, bbox))
-        req = urllib.request.Request(url, headers={"User-Agent": "otamasing-broadcast-intro venue builder"})
+        req = urllib.request.Request(url, headers={"User-Agent": "talkmazing-broadcast-intro venue builder"})
         p.write_bytes(urllib.request.urlopen(req, timeout=120).read())
     return p
 

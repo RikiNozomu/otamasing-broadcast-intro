@@ -11,6 +11,7 @@ import { HOME_BG, raceImageKey } from "./images";
 import { horsePhotoKey, newHorseSettings, newHorseView } from "./horses";
 
 // own keys: this site shares the rikinozomu.github.io origin (and so its storage) with otamasing-broadcast
+// legacy key, kept so saved data survives the talkmazing rebrand
 export const STORAGE_KEY = "otamasing-broadcast-intro/v1";
 const CHANNEL = "otamasing-broadcast-intro";
 
