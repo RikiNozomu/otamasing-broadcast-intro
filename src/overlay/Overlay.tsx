@@ -6,7 +6,7 @@ import { Stage } from "./Stage";
 export function Overlay() {
   useEffect(() => {
     document.body.classList.add("overflow-hidden", "bg-transparent");
-    document.title = "โอตะม้าซิ่ง Broadcast Intro · Overlay";
+    document.title = "สนทนาม้าซิ่ง Broadcast Intro · Overlay";
     // have the 3D course ready before the dock asks for it
     loadCourseScene().catch(() => {});
   }, []);

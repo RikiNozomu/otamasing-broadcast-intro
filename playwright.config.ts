@@ -10,5 +10,5 @@ export default defineConfig({
   // would composite through SwiftShader too, which stalls full-screen clip-path transitions for seconds).
   // Sound may start without a click, like OBS's browser source.
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"], launchOptions: { args: ["--enable-unsafe-swiftshader", "--autoplay-policy=no-user-gesture-required"] } } }],
-  webServer: { command: "VITE_SHARED_URL=./shared/ npm run build && cp -r node_modules/@otamasing/broadcast-shared/public dist/shared && npm run preview", url: "http://localhost:4173/", reuseExistingServer: !process.env.CI, timeout: 120_000 },
+  webServer: { command: "VITE_SHARED_URL=./shared/ npm run build && cp -r node_modules/@talkmazing/broadcast-shared/public dist/shared && npm run preview", url: "http://localhost:4173/", reuseExistingServer: !process.env.CI, timeout: 120_000 },
 });

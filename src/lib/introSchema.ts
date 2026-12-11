@@ -12,7 +12,7 @@ export const FOCUS = ["none", "straights", "corners", "home", "back", "c1", "c2"
 export type Focus = (typeof FOCUS)[number];
 
 /** Weather words (WMO codes from the forecast are mapped to these), shared with compact. */
-import { WEATHERS, WEATHER_KEYS, type Weather } from "@otamasing/broadcast-shared/data";
+import { WEATHERS, WEATHER_KEYS, type Weather } from "@talkmazing/broadcast-shared/data";
 export { WEATHERS, WEATHER_KEYS, type Weather };
 
 /** Track conditions in JRA's English words (turf / dirt). */

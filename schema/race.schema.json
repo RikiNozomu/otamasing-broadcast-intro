@@ -1,7 +1,7 @@
 {
-  "$ref": "#/definitions/OtamasingBroadcastFile",
+  "$ref": "#/definitions/TalkmazingBroadcastFile",
   "definitions": {
-    "OtamasingBroadcastFile": {
+    "TalkmazingBroadcastFile": {
       "type": "object",
       "properties": {
         "version": {

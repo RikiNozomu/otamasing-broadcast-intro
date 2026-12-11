@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { parseActive } from "../lib/model";
 import { useData } from "../lib/store";
 import { renameOldImages } from "../lib/imageStore";
-import { cx } from "@otamasing/broadcast-shared/lib/cx";
+import { cx } from "@talkmazing/broadcast-shared/lib/cx";
 import { EditTab } from "./EditTab";
 import { RacesTab } from "./RacesTab";
 import { HorsesTab } from "./HorsesTab";
@@ -24,7 +24,7 @@ export function Dock() {
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setToast(null), bad ? 6000 : 2500);
   }, []);
-  useEffect(() => { document.body.classList.add("bg-panel"); document.title = "โอตะม้าซิ่ง Broadcast Intro · Dock"; }, []);
+  useEffect(() => { document.body.classList.add("bg-panel"); document.title = "สนทนาม้าซิ่ง Broadcast Intro · Dock"; }, []);
   // pictures saved before they were named image/<date-time>.<ext> get such a name
   useEffect(() => { renameOldImages().catch(() => {}); }, []);
   const a = parseActive(d.active);
@@ -34,7 +34,7 @@ export function Dock() {
   return (
     <div className="grid min-h-screen grid-rows-[auto_auto_1fr] bg-panel">
       <div className="flex items-center justify-between bg-navy px-3.5 py-2.5 font-display text-[15px] font-bold tracking-[.06em] uppercase">
-        <span>โอตะม้าซิ่ง Broadcast Intro</span>
+        <span>สนทนาม้าซิ่ง Broadcast Intro</span>
         <span data-testid="active-tag">Active: {activeLabel}</span>
       </div>
       <div className="grid grid-cols-4 border-b border-line" role="tablist">

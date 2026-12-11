@@ -3,6 +3,7 @@
  * "playing 0:12" or why it can't play. It lives under its own localStorage key, outside the app data (never
  * exported): the overlay writes it, the dock reads it.
  */
+// legacy key, kept so saved data survives the talkmazing rebrand
 export const VIDEO_STATUS_KEY = "otamasing-broadcast-intro/video-status";
 
 export type VideoState = "loading" | "playing" | "muted" | "hidden" | "missing" | "unsupported" | "failed" | "ended";

@@ -10,7 +10,7 @@ import { IntroSchema, JockeySchema, WEATHER_KEYS, type Intro, type Jockey } from
 export const MAX_RUNNERS = 30;
 export const MIN_RUNNERS = 2;
 
-import { SCHEMES, type Scheme } from "@otamasing/broadcast-shared/data";
+import { SCHEMES, type Scheme } from "@talkmazing/broadcast-shared/data";
 export { SCHEMES, type Scheme };
 /** "stripes" = the F1-style sweep of slanted bands (the default here); the others come from the compact site. */
 export const TRANSITIONS = ["stripes", "wipe", "slide", "fade", "none"] as const;

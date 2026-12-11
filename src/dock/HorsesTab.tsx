@@ -9,11 +9,11 @@ import { exportHorse, newId } from "../lib/model";
 import { HorseSchema, type Horse } from "../lib/horses";
 import { update, useData } from "../lib/store";
 import { dropUnused } from "../lib/imageStore";
-import { cx } from "@otamasing/broadcast-shared/lib/cx";
-import { Button } from "@otamasing/broadcast-shared/components/Button";
+import { cx } from "@talkmazing/broadcast-shared/lib/cx";
+import { Button } from "@talkmazing/broadcast-shared/components/Button";
 import { Field, inputClass } from "../components/Field";
-import { Section, hintClass } from "@otamasing/broadcast-shared/components/Section";
-import { SilksPicker } from "@otamasing/broadcast-shared/components/SilksPicker";
+import { Section, hintClass } from "@talkmazing/broadcast-shared/components/Section";
+import { SilksPicker } from "@talkmazing/broadcast-shared/components/SilksPicker";
 import { ExportPanel } from "./ExportPanel";
 
 const updateHorse = (id: string, fn: (h: Horse) => Horse) => update((d) => ({ ...d, horses: d.horses.map((h) => (h.id === id ? fn(h) : h)) }));

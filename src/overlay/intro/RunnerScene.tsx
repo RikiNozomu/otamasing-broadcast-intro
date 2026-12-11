@@ -7,17 +7,17 @@
 import { AnimatePresence, motion } from "motion/react";
 import type { Race, Runner } from "../../lib/model";
 import type { Horse } from "../../lib/horses";
-import { boxColors, numberFont } from "@otamasing/broadcast-shared/lib/colors";
+import { boxColors, numberFont } from "@talkmazing/broadcast-shared/lib/colors";
 import { horseFor, jockeyFor, pedigreeLines, stallOf, useIntroRunner } from "../../lib/intro";
 import { useImage } from "../../lib/images";
 import { changeColor, SEX_BG } from "../../lib/labels";
 import { useData } from "../../lib/store";
-import { cx } from "@otamasing/broadcast-shared/lib/cx";
-import { Flag } from "@otamasing/broadcast-shared/components/Flag";
-import { FitText } from "@otamasing/broadcast-shared/components/FitText";
+import { cx } from "@talkmazing/broadcast-shared/lib/cx";
+import { Flag } from "@talkmazing/broadcast-shared/components/Flag";
+import { FitText } from "@talkmazing/broadcast-shared/components/FitText";
 import { HorseSilks, hasSilks } from "../../components/HorseSilks";
-import { useSilks } from "@otamasing/broadcast-shared/lib/silks";
-import { Logo } from "@otamasing/broadcast-shared/components/Logo";
+import { useSilks } from "@talkmazing/broadcast-shared/lib/silks";
+import { Logo } from "@talkmazing/broadcast-shared/components/Logo";
 import { useLeaving } from "../leaving";
 import { EASE, slant } from "./IntroHeader";
 
