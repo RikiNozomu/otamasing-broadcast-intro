@@ -414,3 +414,49 @@ test("STARTING GATE: age + sex between the horse and its body weight, coloured b
   await dock.getByTestId("gate-show-ageSex").click();
   await expect(grid.getByTestId("age-sex")).toHaveCount(0);
 });
+
+test("overview: clear only the horses or only the jockeys, with their pictures, after a red confirm", async ({ context }) => {
+  const { dock } = await open(context);
+  const stored = () => dock.evaluate(() => new Promise<string[]>((res) => {
+    const req = indexedDB.open("otamasing-broadcast-intro", 1);
+    req.onsuccess = () => { const all = req.result.transaction("images").objectStore("images").getAllKeys(); all.onsuccess = () => res(all.result as string[]); };
+  }));
+  const data = () => dock.evaluate(() => JSON.parse(localStorage.getItem("otamasing-broadcast-intro/v1")!));
+  await dock.getByRole("tab", { name: "จ็อกกี้" }).click();
+  await dock.getByTestId("jockeys-missing").getByRole("button", { name: "เพิ่มทั้งหมด" }).click();
+  await dock.getByTestId("jockey-row").filter({ hasText: "A. Sample" }).locator("button[aria-expanded]").click();
+  await dock.getByTestId("jockey-photo-file").setInputFiles(fixture("jockey.png"));
+  await expect.poll(stored).toHaveLength(1);
+  // the first horse uses the same picture, so clearing the jockeys must keep it
+  const [pic] = await stored();
+  await dock.evaluate((k) => {
+    const d = JSON.parse(localStorage.getItem("otamasing-broadcast-intro/v1")!);
+    d.horses[0].photos.keys = [k];
+    localStorage.setItem("otamasing-broadcast-intro/v1", JSON.stringify(d));
+  }, pic);
+  const before = await data();
+  await dock.getByRole("tab", { name: "ภาพรวม" }).click();
+
+  await dock.getByRole("button", { name: /^ล้างข้อมูลจ็อกกี้ทั้งหมด/ }).click();
+  await expect(dock.getByRole("alertdialog", { name: "ยืนยันล้างข้อมูลจ็อกกี้" })).toContainText("กู้คืนไม่ได้");
+  await dock.getByRole("button", { name: "ยกเลิก" }).click();
+  expect((await data()).jockeys.length).toBe(before.jockeys.length);
+  await dock.getByRole("button", { name: /^ล้างข้อมูลจ็อกกี้ทั้งหมด/ }).click();
+  await dock.getByRole("button", { name: "ล้างข้อมูลจ็อกกี้เลย" }).click();
+  await expect(dock.getByRole("status")).toHaveText("ล้างข้อมูลจ็อกกี้และรูปจ็อกกี้แล้ว");
+  let after = await data();
+  expect(after.jockeys).toEqual([]);
+  expect(after.horses.length).toBe(before.horses.length);
+  expect(after.races).toEqual(before.races);
+  expect(await stored()).toEqual([pic]); // still used by a horse
+  await expect(dock.getByRole("button", { name: /^ล้างข้อมูลจ็อกกี้ทั้งหมด/ })).toBeDisabled();
+
+  await dock.getByRole("button", { name: /^ล้างข้อมูลม้าทั้งหมด/ }).click();
+  await dock.getByRole("button", { name: "ล้างข้อมูลม้าเลย" }).click();
+  await expect(dock.getByRole("status")).toHaveText("ล้างข้อมูลม้าและรูปม้าแล้ว");
+  after = await data();
+  expect(after.horses).toEqual([]);
+  expect(after.races).toEqual(before.races);
+  await expect.poll(stored).toEqual([]);
+  expect(Object.keys(after.images)).toEqual([]);
+});
