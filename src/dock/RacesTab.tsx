@@ -130,6 +130,14 @@ export function RacesTab({ onEdit, toast }: { onEdit: (id: string) => void; toas
     try { await clearAllImages(); toast("ลบรูปทั้งหมดในเครื่องนี้แล้ว"); }
     catch { toast("ลบรูปไม่สำเร็จ", true); }
   };
+  /** Empty the horses or the jockeys list, and delete the pictures only they used (races and the rest stay). */
+  const wipe = async (what: "horses" | "jockeys") => {
+    const cur = getData();
+    const keys = what === "horses" ? cur.horses.flatMap((h) => h.photos.keys) : cur.jockeys.map((j) => j.photo);
+    update((x) => ({ ...x, [what]: [] }));
+    try { await dropUnused(keys); toast(what === "horses" ? "ล้างข้อมูลม้าและรูปม้าแล้ว" : "ล้างข้อมูลจ็อกกี้และรูปจ็อกกี้แล้ว"); }
+    catch { toast("ลบรูปไม่สำเร็จ", true); }
+  };
   const copy = async () => {
     try { await navigator.clipboard.writeText(overlayUrl); toast("คัดลอก URL แล้ว"); }
     catch { toast("คัดลอกไม่ได้ ให้เลือกข้อความ URL แล้วคัดลอกเอง", true); }
@@ -243,6 +251,14 @@ export function RacesTab({ onEdit, toast }: { onEdit: (id: string) => void; toas
         <span className={hintClass}>ใส่ Browser Source ตัวเดียว ขนาด 1920×1080</span>
       </Section>
 
+      <Section title="ล้างข้อมูล">
+        <WipeButton label="ม้า" count={d.horses.length} unit="ตัว" onConfirm={() => wipe("horses")}
+          detail="ม้าทุกตัว (Pedigree ลายเสื้อ รูปม้า และผลงาน) จะถูกลบ พร้อมรูปที่ใช้เฉพาะม้า รายการแข่งขันและจ็อกกี้ยังอยู่" />
+        <WipeButton label="จ็อกกี้" count={d.jockeys.length} unit="คน" onConfirm={() => wipe("jockeys")}
+          detail="จ็อกกี้ทุกคน (ชื่อ ประเทศ รูปตัดพื้นหลัง) จะถูกลบ พร้อมรูปจ็อกกี้ รายการแข่งขันและม้ายังอยู่ ชื่อจ็อกกี้ในตารางม้าไม่หาย" />
+        <span className={hintClass}>ใช้ก่อนนำเข้าม้าหรือจ็อกกี้ชุดใหม่ ส่งออกเก็บไว้ก่อนถ้ายังอยากได้ข้อมูลเดิม</span>
+      </Section>
+
       <Section title="รูปที่เก็บในเครื่องนี้">
         <span className="text-[13px]" data-testid="stored-count">{Object.keys(d.images).length} รูป</span>
         {confirmClear ? (
@@ -259,6 +275,24 @@ export function RacesTab({ onEdit, toast }: { onEdit: (id: string) => void; toas
         )}
         <span className={hintClass}>ปุ่มอันตราย ใช้เมื่ออยากคืนพื้นที่ รูปทุกรูปที่เก็บไว้จะหายไปหมด</span>
       </Section>
+    </div>
+  );
+}
+
+/** A danger button that asks first (red box) before emptying one list. */
+function WipeButton({ label, count, unit, detail, onConfirm }: { label: string; count: number; unit: string; detail: string; onConfirm: () => void }) {
+  const [asking, setAsking] = useState(false);
+  if (!asking) return (
+    <Button variant="danger" className="justify-self-start" disabled={!count} onClick={() => setAsking(true)}>ล้างข้อมูล{label}ทั้งหมด ({count} {unit})…</Button>
+  );
+  return (
+    <div className="grid gap-1.5 border border-danger-ink p-2.5 text-[13px]" role="alertdialog" aria-label={`ยืนยันล้างข้อมูล${label}`}>
+      <span className="font-semibold text-danger-ink">⚠ ล้างข้อมูล{label} {count} {unit}? กู้คืนไม่ได้</span>
+      <span>{detail}</span>
+      <span className="flex flex-wrap gap-1.5">
+        <Button variant="danger" onClick={() => { setAsking(false); onConfirm(); }}>ล้างข้อมูล{label}เลย</Button>
+        <Button onClick={() => setAsking(false)}>ยกเลิก</Button>
+      </span>
     </div>
   );
 }
