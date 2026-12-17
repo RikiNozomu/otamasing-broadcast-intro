@@ -4,8 +4,7 @@
  */
 import { motion } from "motion/react";
 import type { Race } from "../../lib/model";
-import { GRADE_COLOR } from "@talkmazing/broadcast-shared/lib/colors";
-import { gradeLabel } from "../../lib/labels";
+import { gradeColor, gradeLabel } from "../../lib/labels";
 import { cx } from "@talkmazing/broadcast-shared/lib/cx";
 import { Logo } from "@talkmazing/broadcast-shared/components/Logo";
 import { FitText } from "@talkmazing/broadcast-shared/components/FitText";
@@ -31,7 +30,7 @@ export function IntroHeader({ race, tag, width = 1500 }: { race: Race; tag: stri
         <span data-testid="scene-tag" className="bg-yellow px-7 py-1 font-display text-[26px] leading-tight font-bold tracking-[.12em] text-navy" style={slant(14)}>{tag}</span>
         <div className="flex w-full items-center gap-4">
           <FitText grow={false} className="font-display text-[76px] leading-[.95] font-bold uppercase [text-shadow:0_2px_14px_rgb(0_0_0/.45)]"><span data-testid="race-name">{race.name}</span></FitText>
-          {S.show.grade && race.grade && <span data-testid="grade" className={cx(pill, "h-[44px] flex-none px-5 text-[30px] text-white")} style={{ background: GRADE_COLOR[race.grade] }}>{gradeLabel(race, S)}</span>}
+          {S.show.grade && race.grade && <span data-testid="grade" className={cx(pill, "h-[44px] flex-none px-5 text-[30px] text-white")} style={{ background: gradeColor(race.grade) }}>{gradeLabel(race, S)}</span>}
         </div>
         <div data-testid="race-facts" className="font-display text-[32px] leading-tight font-semibold tracking-[.03em] uppercase [text-shadow:0_2px_10px_rgb(0_0_0/.45)]">
           {raceFacts(race).map((f, i) => <span key={i}>{i > 0 && <span className="px-3 text-white/55">·</span>}{f}</span>)}
