@@ -13,7 +13,7 @@ What it writes, all in metres on a flat plane around the venue's centre (x = eas
   starting at the winning post), its sections (straights and corners, from the curvature) and a height profile;
 - per track with a chute (a straight spur off the loop where some races start, like Kyoto's pocket behind the
   2nd corner): `chute` = where it runs into the loop (`join`, official metres from the post), its length and its
-  centre line from the far end to that point.
+  centre line from the far end to that point. A chute can also be a stretch of another track (`via`).
 
 Track shapes © OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright).
 Heights follow the authority's undulation chart of each course: the chart's corner points (read off the
@@ -116,7 +116,9 @@ VENUES = {
              "length": 1667.1, "homestretch": 310.0, "height": 5.3, "distances": [1800, 2000, 2500, 3600],
              "undulation": [[0, -0.04], [85, -0.26], [189, -2.56], [236, -2.78], [313, -2.26], [380, -2.04], [853, -2.04],
                             [943, -1.67], [1057, -0.11], [1154, 1.15], [1258, 1.96], [1355, 2.56], [1449, 2.56], [1503, 1.89],
-                            [1637, 0.19], [1667.1, -0.04]]},
+                            [1637, 0.19], [1667.1, -0.04]],
+             # 2,500 m (Arima Kinen) starts on the outer course's 3rd corner and joins the inner course there
+             "chute": {"via": "turf-outer", "distance": 2500}},
             {"id": "turf-outer", "label": "Turf (Outer)", "surface": "Turf", "rails": ["571578558", "145659836"], "offset": 4,
              "length": 1839.7, "homestretch": 310.0, "height": 5.3, "distances": [1200, 1600, 2200, 4000],
              "undulation": [[0, -0.11], [84, -0.18], [188, -2.54], [248, -2.68], [282, -2.32], [375, -2.02], [729, -2.02],
@@ -517,7 +519,7 @@ def build_track(cfg, ways, nodes, proj, plot=None):
     }
     if "distances" in cfg:
         out["distances"] = cfg["distances"]
-    if "chute" in cfg:
+    if "tip" in cfg.get("chute", {}):
         # a straight centre line from the middle of the far end to the loop at the start of the section it runs into
         tip = [proj(nodes[i]) for i in cfg["chute"]["tip"]]
         far = ((tip[0][0] + tip[1][0]) / 2, (tip[0][1] + tip[1][1]) / 2)
@@ -537,6 +539,29 @@ def build_track(cfg, ways, nodes, proj, plot=None):
         plot.plot([p[0] for p in pts] + [pts[0][0]], [p[1] for p in pts] + [pts[0][1]], lw=1)
         plot.plot(pts[0][0], pts[0][1], "ro")
     return out
+
+
+def via_chutes(cfgs, tracks):
+    """A start on another track of the venue (Nakayama's inner 2,500 m starts on the outer course's 3rd corner):
+    `chute` {"via": track id, "distance": D} = that track's running line from the start of a race of D metres to
+    where it runs into this track's own line."""
+    by = {t["id"]: t for t in tracks}
+    for cfg in cfgs:
+        c = cfg.get("chute", {})
+        if "via" not in c:
+            continue
+        t, v = by[cfg["id"]], by[c["via"]]
+        own, via = (LineString(x["line"] + [x["line"][0]]) for x in (t, v))
+        before = c["distance"] % t["length"]  # the start, in metres before the post
+        k = via.length / v["length"]
+        a = b = (v["length"] - before) * k
+        while via.interpolate(b).distance(own) > 0.5:
+            b += 1
+        join = own.project(via.interpolate(b)) / own.length * t["length"]
+        line = [via.interpolate(a + (b - a) * i / 24).coords[0] for i in range(25)]
+        t["chute"] = {"join": round(join, 1), "length": round(before - (t["length"] - join), 1),
+                      "line": [[round(x, 1), round(y, 1)] for x, y in line]}
+        print(f"  {cfg['id']}: {c['distance']} m starts on {c['via']}, {t['chute']['length']:.0f} m into the loop at {join:.0f} m")
 
 
 def main():
@@ -559,6 +584,7 @@ def main():
         stand = [proj(p) for p in ways[stands]]
         stands = (sum(p[0] for p in stand) / len(stand), sum(p[1] for p in stand) / len(stand))
     tracks = [build_track({**t, "direction": cfg["direction"], "stands": stands}, ways, nodes, proj, ax) for t in cfg["tracks"]]
+    via_chutes(cfg["tracks"], tracks)
     outline = []
     for w in cfg["outline"]:
         ring = LineString([proj(p) for p in ways[w]]).simplify(0.4)

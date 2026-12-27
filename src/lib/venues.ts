@@ -11,7 +11,8 @@ export interface Section { id: SectionId; kind: "straight" | "corner"; from: num
 /**
  * A chute: a straight spur off the loop where some races start (Kyoto's pocket behind the 2nd corner). A race whose
  * start would fall up to `length` metres before `join` on the loop starts up the chute instead and runs into the loop
- * at `join`. `line` is its centre line, from the far end to the loop (metres, like the running line).
+ * at `join`. `line` is its centre line, from the far end to the loop (metres, like the running line); it bends when
+ * the chute is a stretch of another track (Nakayama's inner 2,500 m starts on the outer course).
  */
 export interface Chute {
   join: number;
