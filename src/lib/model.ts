@@ -273,7 +273,8 @@ export function parseFile(text: string): ParseResult {
 
 /**
  * Merge imported races into the current data.
- * "append": add, replacing races with the same date+course+round (keeping their id, so Active stays).
+ * "append": add, replacing races with the same date+course+round (keeping their id, so Active stays);
+ * a jockey already in the dock keeps its photo.
  * "replace": what the file holds becomes the whole list (its races replace all races, its horses all horses;
  * a file without races keeps the races, one without horses keeps the horses).
  * Either way the screen goes blank afterwards.
@@ -314,11 +315,11 @@ export function mergeImport(cur: AppData, file: z.output<typeof FileSchema>, mod
     if (i >= 0) horses[i] = { ...h, id: horses[i].id };
     else horses.push(h);
   }
-  // same jockey = same name (see jockeyKey) or same id
+  // same jockey = same name (see jockeyKey) or same id; a photo already set in the dock stays (the file's only fills an empty one)
   const jockeys = [...cur.jockeys];
   for (const j of incomingJockeys) {
     const i = jockeys.findIndex((x) => jockeyKey(x.name) === jockeyKey(j.name) || x.id === j.id);
-    if (i >= 0) jockeys[i] = { ...j, id: jockeys[i].id };
+    if (i >= 0) jockeys[i] = { ...j, id: jockeys[i].id, photo: jockeys[i].photo ?? j.photo };
     else jockeys.push(j);
   }
   return { ...cur, races, horses, jockeys, active };
