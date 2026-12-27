@@ -11,7 +11,7 @@ import { GOINGS, WEATHERS, type RaceRecord } from "../../lib/introSchema";
 import { cx } from "@talkmazing/broadcast-shared/lib/cx";
 import { Flag } from "@talkmazing/broadcast-shared/components/Flag";
 import { useLeaving } from "../leaving";
-import { BACKDROP_SKIP, CourseView3D, loadWorld, type World } from "./course3d";
+import { BACKDROP_SKIP, CourseView3D, hasSatellite, loadSatellite, loadWorld, SAT_EXTRA, type Satellite, type World } from "./course3d";
 import { EASE, IntroHeader, slant } from "./IntroHeader";
 import { HistoryModal } from "./HistoryModal";
 import { WeatherLogo } from "@talkmazing/broadcast-shared/components/WeatherLogo";
@@ -120,12 +120,12 @@ function Panels({ race, venue, track, delay }: { race: Race; venue: Venue; track
  * The 3D canvas; built once per venue/track/distance (and when the dock replays it), options passed on live.
  * As a `backdrop` (behind the STARTING GATE) it starts already orbiting, without the globe, START/FINISH or focus.
  */
-function Course3D({ race, venue, track, backdrop = false }: { race: Race; venue: Venue; track: Track; backdrop?: boolean }) {
+function Course3D({ race, venue, track, backdrop = false, onStart }: { race: Race; venue: Venue; track: Track; backdrop?: boolean; onStart?: () => void }) {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<CourseView3D | null>(null);
   const c = race.intro.course;
   const globe = c.globe && !backdrop;
-  const [world, setWorld] = useState<World | null | undefined>(globe ? undefined : null);
+  const [world, setWorld] = useState<{ world: World | null; sat: Satellite | null } | undefined>(globe ? undefined : { world: null, sat: null });
   const [failed, setFailed] = useState(false);
   const opts = backdrop
     ? { path: c.path, elevation: c.elevation, elevationScale: c.elevationScale, startFinish: false, chevrons: c.chevrons, focus: "none" as const }
@@ -133,13 +133,14 @@ function Course3D({ race, venue, track, backdrop = false }: { race: Race; venue:
   useEffect(() => {
     if (!globe) return;
     let alive = true;
-    loadWorld().then((w) => alive && setWorld(w));
+    Promise.all([loadWorld(), loadSatellite(venue.id)]).then(([w, sat]) => alive && setWorld({ world: w, sat }));
     return () => { alive = false; };
-  }, [globe]);
+  }, [globe, venue.id]);
   useEffect(() => {
     if (world === undefined || !host.current) return;
     try {
-      view.current = new CourseView3D(host.current, venue, track, race.distanceM ?? track.length, opts, globe ? world : null, backdrop ? BACKDROP_SKIP : 0);
+      view.current = new CourseView3D(host.current, venue, track, race.distanceM ?? track.length, opts, globe ? world.world : null, backdrop ? BACKDROP_SKIP : 0, globe ? world.sat : null);
+      onStart?.();
     } catch {
       setFailed(true);
     }
@@ -176,13 +177,18 @@ export function CourseScene({ race }: { race: Race }) {
   // the dock replayed it), so a box switched back on, or the row coming back after the history modal, shows at once
   const started = useRef({ since: race.intro.course.since, at: performance.now() });
   if (started.current.since !== race.intro.course.since) started.current = { since: race.intro.course.since, at: performance.now() };
-  const delay = Math.max(0, (race.intro.course.globe ? 7.4 : 3) - (performance.now() - started.current.at) / 1000);
+  // with satellite pictures the 3D starts once they are loaded, and the dive is longer: the wait counts from then
+  const sat = race.intro.course.globe && !!found && hasSatellite(found.venue.id);
+  const [begun, setBegun] = useState<number | null>(null);
+  const begin = () => { started.current = { since: race.intro.course.since, at: performance.now() }; setBegun(race.intro.course.since); };
+  const wait = race.intro.course.globe ? 7.4 + (sat ? SAT_EXTRA : 0) : 3;
+  const delay = Math.max(0, wait - (performance.now() - started.current.at) / 1000);
   return (
     <div className="absolute inset-0 overflow-hidden" data-testid="course-scene" data-race={race.id}>
       <div className="absolute inset-0 bg-[radial-gradient(75%_85%_at_50%_45%,#1a2c9c_0%,#0b1a86_45%,#020a48_100%)]" />
       <motion.div className="absolute inset-0" key={race.intro.course.since}
         animate={{ opacity: leaving ? 0 : 1, filter: modal ? "blur(5px) brightness(.55)" : "blur(0px) brightness(1)" }} transition={{ duration: leaving ? 0.4 : 0.6 }}>
-        {found ? <Course3D race={race} venue={found.venue} track={found.track} /> : (
+        {found ? <Course3D race={race} venue={found.venue} track={found.track} onStart={sat ? begin : undefined} /> : (
           <div className="absolute inset-0 grid place-items-center font-display text-[44px] text-white/70" data-testid="no-venue">ยังไม่มีข้อมูลสนาม "{race.course}" (เลือกสนามใน dock)</div>
         )}
       </motion.div>
@@ -190,7 +196,7 @@ export function CourseScene({ race }: { race: Race }) {
         <IntroHeader race={race} tag="THE COURSE" />
       </motion.div>
       <AnimatePresence>
-        {found && !modal && race.intro.course.showPanels && <motion.div key={`panels${race.intro.course.since}`} exit={{ opacity: 0, y: 60, transition: { duration: 0.35 } }}><Panels race={race} venue={found.venue} track={found.track} delay={delay} /></motion.div>}
+        {found && !modal && race.intro.course.showPanels && (!sat || begun === race.intro.course.since) && <motion.div key={`panels${race.intro.course.since}`} exit={{ opacity: 0, y: 60, transition: { duration: 0.35 } }}><Panels race={race} venue={found.venue} track={found.track} delay={delay} /></motion.div>}
       </AnimatePresence>
       <AnimatePresence>{modal && <HistoryModal key="history" race={race} />}</AnimatePresence>
     </div>

@@ -17,6 +17,7 @@ import { LineSegments2 } from "three/examples/jsm/lines/LineSegments2.js";
 import { LineSegmentsGeometry } from "three/examples/jsm/lines/LineSegmentsGeometry.js";
 import { CSS2DObject, CSS2DRenderer } from "three/examples/jsm/renderers/CSS2DRenderer.js";
 import type { Focus } from "../../lib/introSchema";
+import satelliteMeta from "./satellite.json";
 import { focused, heightAt, racePieces, sectionPieces, SECTION_LABEL, startOf, wrap, type Track, type Venue } from "../../lib/venues";
 
 /**
@@ -27,6 +28,10 @@ type Span = [number, number, "chute"?];
 
 export const W = 1920, H = 1080;
 export interface World { coast: [number, number][][]; border: [number, number][][] }
+/** A square picture of the ground (Web Mercator) and its corners in degrees. */
+export interface SatPatch { z: number; west: number; east: number; south: number; north: number }
+/** Satellite pictures of a venue: the whole earth for the globe, and patches from far out down to the course. */
+export interface Satellite { globe: THREE.Texture; patches: { meta: SatPatch; map: THREE.Texture }[] }
 export interface CourseOptions {
   path: boolean;
   elevation: boolean;
@@ -42,6 +47,16 @@ const SPIN_END = 2.8, DIVE_END = 4.9, COURSE_AT = 4.5, GLOBE_GONE = 5.6;
 const ZOOM_S = 2.2, TILT_AT = 1.3, ENTRY_S = 4.2, DRAW_AT = 1.4, DRAW_S = 2.2;
 /** The path switched on or off later: drawn in or wiped away over this many seconds. */
 const PATH_S = DRAW_S;
+/**
+ * With satellite pictures the camera dives in one move from the globe down to the course (SAT_ZOOM_S from SAT_ZOOM_AT),
+ * the lines come in over its last second, sit on the photo, and the photo fades away as the camera tilts.
+ */
+const SAT_ZOOM_AT = SPIN_END - 0.2, SAT_ZOOM_S = 5, SAT_COURSE_AT = SAT_ZOOM_AT + SAT_ZOOM_S - 1, SAT_TILT_AT = 2, SAT_FADE_S = 2.6;
+/** How much later the course part starts with satellite pictures (the boxes wait that much longer). */
+export const SAT_EXTRA = SAT_COURSE_AT - COURSE_AT;
+/** Metres per unit of the globe, and the course camera's distance that shows as much as the globe camera's height. */
+const EARTH_R = 6_357_000, FOV_K = Math.tan(THREE.MathUtils.degToRad(15)) / Math.tan(THREE.MathUtils.degToRad(16));
+const SAT_CREDIT = "Imagery: 国土地理院 (GSI) · Landsat 8 (GSI, TSIC, GEO Grid/AIST, USGS) · GEBCO · NASA Blue Marble";
 /** One orbit every this many seconds. */
 const ORBIT_S = 150;
 /** Started this far in (no globe), the camera is already orbiting and the path drawn: the backdrop of other scenes. */
@@ -50,6 +65,8 @@ export const BACKDROP_SKIP = ENTRY_S + 1;
 const YELLOW = new THREE.Color("#FFED0D");
 const FOCUS = new THREE.Color("#38D4FF");
 const WHITE = new THREE.Color("#FFFFFF");
+/** Satellite pictures a little darker, so the white lines and titles read on them. */
+const SAT_TINT = new THREE.Color("#D2D2D2");
 
 const ease = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
@@ -59,6 +76,41 @@ const approach = (cur: number, to: number, dt: number, rate = 4) => cur + (to - 
 function lonLat(lon: number, lat: number, r = 1): THREE.Vector3 {
   const a = THREE.MathUtils.degToRad(lat), b = THREE.MathUtils.degToRad(lon);
   return new THREE.Vector3(Math.cos(a) * Math.sin(b) * r, Math.sin(a) * r, Math.cos(a) * Math.cos(b) * r);
+}
+
+/**
+ * A lat/lon rectangle as a grid of points placed by `at`, for a picture of it: Web Mercator (rows evenly spaced in
+ * Mercator, like map tiles) or plain degrees.
+ */
+export function patchGeometry(b: Omit<SatPatch, "z">, at: (lon: number, lat: number) => THREE.Vector3, mercator = true, nx = 24, ny = 24) {
+  const my = (lat: number) => Math.asinh(Math.tan(THREE.MathUtils.degToRad(lat)));
+  const pos: number[] = [], uv: number[] = [], idx: number[] = [];
+  for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) {
+    const v = j / ny, u = i / nx;
+    const lat = mercator ? THREE.MathUtils.radToDeg(Math.atan(Math.sinh(my(b.south) + (my(b.north) - my(b.south)) * v))) : b.south + (b.north - b.south) * v;
+    const p = at(b.west + (b.east - b.west) * u, lat);
+    pos.push(p.x, p.y, p.z);
+    uv.push(u, v);
+    if (i < nx && j < ny) { const a = j * (nx + 1) + i, c = a + nx + 1; idx.push(a, a + 1, c, a + 1, c + 1, c); }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  return g;
+}
+
+/** Soft edges for a satellite picture, so one laid over a wider one of another source shows no hard square. */
+function featherTexture() {
+  const c = document.createElement("canvas");
+  c.width = c.height = 128;
+  const g = c.getContext("2d")!;
+  g.fillStyle = "#000";
+  g.fillRect(0, 0, 128, 128);
+  g.filter = "blur(6px)";
+  g.fillStyle = "#fff";
+  g.fillRect(12, 12, 104, 104);
+  return new THREE.CanvasTexture(c);
 }
 
 /** Positions of line segments (pairs) for a polyline list. */
@@ -165,6 +217,12 @@ export class CourseView3D {
   private finishPole?: THREE.Mesh;
   private postLine?: THREE.Mesh;
 
+  /** Satellite pictures: on the globe, flat under the course, and the credit line shown with them. */
+  private satGlobe: THREE.MeshBasicMaterial[] = [];
+  private satFlat: THREE.Mesh[] = [];
+  private feather = featherTexture();
+  private credit?: HTMLElement;
+
   private elev = 1;
   private show = { startFinish: 1, chevrons: 1, wall: 0 };
   /**
@@ -178,7 +236,8 @@ export class CourseView3D {
   private pieces: Span[];
   private pathLen: number;
 
-  constructor(host: HTMLElement, private venue: Venue, private track: Track, private distance: number, opts: CourseOptions, private world: World | null, skip = 0) {
+  constructor(host: HTMLElement, private venue: Venue, private track: Track, private distance: number, opts: CourseOptions, private world: World | null, skip = 0, private sat: Satellite | null = null) {
+    if (!world) this.sat = null;
     this.host = host;
     // `skip` seconds into the course part: straight into the orbit
     this.t0 -= skip * 1000;
@@ -199,7 +258,7 @@ export class CourseView3D {
 
     // the loop sits a little above the middle, clear of the boxes along the bottom
     this.cam.setViewOffset(W, H, 0, 36, W, H);
-    this.courseAt = world ? COURSE_AT : 0;
+    this.courseAt = this.sat ? SAT_COURSE_AT : world ? COURSE_AT : 0;
     const L = track.length;
     const up = startOf(track, distance || L).chute;
     this.pieces = [...(up ? [[-up, 0, "chute"] as Span] : []), ...racePieces(track, distance || L)];
@@ -208,6 +267,7 @@ export class CourseView3D {
 
     if (world) this.buildGlobe(world);
     this.buildCourse();
+    if (this.sat) this.buildSatGround(this.sat);
     this.elev = opts.elevation ? opts.elevationScale : 1;
     this.ground.scale.y = this.elev;
     this.show = { startFinish: opts.startFinish ? 1 : 0, chevrons: opts.chevrons ? 1 : 0, wall: opts.elevation ? 1 : 0 };
@@ -265,7 +325,10 @@ export class CourseView3D {
     const coast = fatLines(segmentsOf(world.coast, 1.001), WHITE, 1.6, 0.95);
     const border = fatLines(segmentsOf(world.border, 1.001), WHITE, 1, 0.35);
     // a faint solid core so the lines on the far side are hidden
-    const core = new THREE.Mesh(new THREE.SphereGeometry(0.995, 64, 48), new THREE.MeshBasicMaterial({ color: 0x00157d, transparent: true, opacity: 0.78 }));
+    const core = this.sat
+      ? new THREE.Mesh(patchGeometry({ west: -180, east: 180, south: -90, north: 90 }, (x, y) => lonLat(x, y, 0.995), false, 96, 48),
+        new THREE.MeshBasicMaterial({ map: this.sat.globe, color: SAT_TINT, transparent: true }))
+      : new THREE.Mesh(new THREE.SphereGeometry(0.995, 64, 48), new THREE.MeshBasicMaterial({ color: 0x00157d, transparent: true, opacity: 0.78 }));
     core.renderOrder = -1;
     this.globeMats = [grat.material, coast.material, border.material];
     this.globeSpin.add(core, grat, border, coast);
@@ -277,10 +340,52 @@ export class CourseView3D {
     this.pulse = new THREE.Mesh(new THREE.RingGeometry(0.016, 0.022, 40), new THREE.MeshBasicMaterial({ color: YELLOW, transparent: true, side: THREE.DoubleSide }));
     this.pulse.position.copy(p);
     this.pulse.lookAt(p.clone().multiplyScalar(2));
+    this.marker.renderOrder = this.pulse.renderOrder = 20;
     this.globeSpin.add(this.marker, this.pulse);
+    // closer and closer pictures laid on the globe round the venue (shown once it faces the camera: no depth test)
+    this.sat?.patches.forEach(({ meta, map }, i) => {
+      const mat = new THREE.MeshBasicMaterial({ map, alphaMap: this.feather, color: SAT_TINT, transparent: true, opacity: 0, depthTest: false, depthWrite: false });
+      const mesh = new THREE.Mesh(patchGeometry(meta, (x, y) => lonLat(x, y, 1)), mat);
+      mesh.renderOrder = 1 + i;
+      this.satGlobe.push(mat);
+      this.globeSpin.add(mesh);
+    });
     this.globe.add(this.globeSpin);
     this.globeScene.add(this.globe);
     this.globeCam.position.set(0, 0, 4.4);
+  }
+
+  /** Metres east and north of the venue's centre -> degrees (the inverse of the venue builder's projection). */
+  private degrees(x: number, north: number): [number, number] {
+    const { lat, lon } = this.venue;
+    return [lon + x / (Math.cos(THREE.MathUtils.degToRad(lat)) * 111_320), lat + north / 110_574];
+  }
+
+  /** The close pictures again, flat under the course (the globe hands over to them), and the credit line. */
+  private buildSatGround(sat: Satellite) {
+    const { lat, lon } = this.venue, kx = Math.cos(THREE.MathUtils.degToRad(lat)) * 111_320;
+    sat.patches.forEach(({ meta, map }, i) => {
+      if (meta.z < 11) return; // wider ones reach far past what the course camera ever sees
+      const mat = new THREE.MeshBasicMaterial({ map, alphaMap: this.feather, color: SAT_TINT, transparent: true, opacity: 0, depthTest: false, depthWrite: false });
+      const mesh = new THREE.Mesh(patchGeometry(meta, (x, y) => new THREE.Vector3((x - lon) * kx, 0, -(y - lat) * 110_574)), mat);
+      mesh.renderOrder = -20 + i;
+      this.satFlat.push(mesh);
+      this.scene.add(mesh);
+    });
+    const el = this.credit = document.createElement("div");
+    el.textContent = SAT_CREDIT;
+    el.dataset.testid = "sat-credit";
+    el.style.cssText = "position:absolute;right:60px;top:1040px;font:500 15px/1 var(--font-body, sans-serif);letter-spacing:.02em;color:#fff;opacity:0;text-shadow:0 1px 3px rgba(0,0,0,.8);pointer-events:none";
+    this.host.appendChild(el);
+  }
+
+  /**
+   * The dive with satellite pictures, as the course camera's distance (metres) at time `t`: from the whole globe
+   * down to the course straight below, each moment the same times closer (even on a log scale).
+   */
+  private satDistance(t: number) {
+    const far = Math.log((3.4 * EARTH_R) / FOV_K), near = Math.log(this.radius * 2.1);
+    return Math.exp(far + (near - far) * ease(clamp01((t - SAT_ZOOM_AT) / SAT_ZOOM_S)));
   }
 
   private ribbon(pieces: Span[], width: number, color: THREE.Color, opacity: number, order: number, lift = 0): Ribbon {
@@ -464,30 +569,52 @@ export class CourseView3D {
     this.last = now;
     const t = (now - this.t0) / 1000;
     this.renderer.clear();
-    if (this.world && t < GLOBE_GONE) this.globeFrame(t);
-    if (t >= this.courseAt - 0.001) this.courseFrame(t - this.courseAt, dt);
+    if (this.sat) {
+      // the globe until the camera is `hand` metres up, where the flat ground under the course takes over
+      const D = this.satDistance(t), hand = this.radius * 14;
+      if (D > hand * 0.75) this.globeFrame(t, D);
+      if (D <= hand) this.courseFrame(t - this.courseAt, dt, D, clamp01(Math.log(hand / D) / Math.log(1 / 0.75)));
+      if (this.credit) this.credit.style.opacity = String(0.85 * clamp01(t / 0.8) * this.satOut(t - this.courseAt));
+    } else {
+      if (this.world && t < GLOBE_GONE) this.globeFrame(t);
+      if (t >= this.courseAt - 0.001) this.courseFrame(t - this.courseAt, dt);
+    }
     this.raf = requestAnimationFrame(this.frame);
   }
 
-  private globeFrame(t: number) {
-    const { lat, lon } = this.venue;
+  /** How much of the satellite photo is left at course time `t`: it fades away as the camera tilts. */
+  private satOut(t: number) { return 1 - ease(clamp01((t - SAT_TILT_AT) / SAT_FADE_S)); }
+
+  /** `satD`: with satellite pictures, the dive's distance now (see satDistance). */
+  private globeFrame(t: number, satD?: number) {
+    // with satellite pictures the dive ends over the middle of the course, where the course camera looks
+    const [lon, lat] = satD ? this.degrees(this.center.x, -this.center.z) : [this.venue.lon, this.venue.lat];
     const spin = ease(clamp01(t / SPIN_END));
     // turn in from far round the globe and a tilted axis, ending with the venue facing the camera
     this.globe.rotation.x = THREE.MathUtils.degToRad(lat) * spin + (1 - spin) * 0.35;
     this.globeSpin.rotation.y = -THREE.MathUtils.degToRad(lon) - (1 - spin) * Math.PI * 2.3;
     this.globe.scale.setScalar(0.55 + 0.45 * ease(clamp01(t / 1.6)));
     const dive = ease(clamp01((t - SPIN_END + 0.2) / (DIVE_END - SPIN_END + 0.2)));
-    const camZ = 4.4 - (4.4 - 1.03) * dive;
+    const camZ = satD ? 1 + (satD * FOV_K) / EARTH_R : 4.4 - (4.4 - 1.03) * dive;
     this.globeCam.position.set(0, 0, camZ);
     this.globeCam.lookAt(0, 0, 0);
-    const fade = 1 - clamp01((t - COURSE_AT) / (GLOBE_GONE - COURSE_AT));
+    // how far through the satellite dive (0..1 on its log scale)
+    const through = satD ? 1 - Math.log(satD / (this.radius * 2.1)) / Math.log((3.4 * EARTH_R) / FOV_K / (this.radius * 2.1)) : 0;
+    if (satD) {
+      this.globeCam.near = (camZ - 1) / 10;
+      // the course sits a little above the middle of the screen (like the course camera)
+      this.globeCam.setViewOffset(W, H, 0, 36 * clamp01(through / 0.4), W, H);
+      this.satGlobe.forEach((m) => { m.opacity = clamp01((t - SAT_ZOOM_AT) / 0.5); m.visible = m.opacity > 0; });
+    }
+    // the white lines are too coarse for a close look: gone before the dive is half way
+    const fade = satD ? clamp01(1 - through / 0.4) : 1 - clamp01((t - COURSE_AT) / (GLOBE_GONE - COURSE_AT));
     const appear = clamp01(t / 0.8);
     const op = [0.16, 0.95, 0.35];
     this.globeMats.forEach((m, i) => { m.opacity = op[i] * fade * appear; });
-    ((this.globeSpin.children[0] as THREE.Mesh).material as THREE.MeshBasicMaterial).opacity = 0.78 * fade * appear;
+    ((this.globeSpin.children[0] as THREE.Mesh).material as THREE.MeshBasicMaterial).opacity = satD ? appear : 0.78 * fade * appear;
     if (this.marker && this.pulse) {
       // the same size on screen however close the camera gets
-      const near = Math.max(0.01, (camZ - 1) / 3.4);
+      const near = satD ? (camZ - 1) / 3.4 : Math.max(0.01, (camZ - 1) / 3.4);
       const k = (t * 1.4) % 1;
       this.marker.scale.setScalar(near);
       this.pulse.scale.setScalar((1 + k * 3) * near);
@@ -497,7 +624,8 @@ export class CourseView3D {
     this.renderer.render(this.globeScene, this.globeCam);
   }
 
-  private courseFrame(t: number, dt: number) {
+  /** `satD`, `satIn`: with satellite pictures, the dive's distance now and how far the flat ground has faded in. */
+  private courseFrame(t: number, dt: number, satD?: number, satIn = 0) {
     const o = this.opts, L = this.track.length;
     if (this.host.dataset.phase !== "course" && t > 0.6) this.host.dataset.phase = "course";
     const appear = clamp01(t / 1.0);
@@ -575,13 +703,22 @@ export class CourseView3D {
     // zoom straight down from high above (where the globe left off), then tilt down to a low angle (about 20 degrees,
     // which keeps the loop in the band between the title and the boxes along the bottom) and orbit
     const d = this.radius;
-    const zoom = ease(clamp01(t / ZOOM_S)), tilt = ease(clamp01((t - TILT_AT) / (ENTRY_S - TILT_AT)));
+    const tiltAt = satD ? SAT_TILT_AT : TILT_AT;
+    const zoom = satD ? 1 : ease(clamp01(t / ZOOM_S)), tilt = ease(clamp01((t - tiltAt) / (ENTRY_S - TILT_AT)));
     const theta = this.theta0 + (t / ORBIT_S) * Math.PI * 2 * (this.venue.direction === "right" ? -1 : 1);
     const lift = this.track.height * this.elev * 0.5;
     const target = this.center.clone().add(new THREE.Vector3(0, lift, 0));
     const phi = THREE.MathUtils.degToRad(THREE.MathUtils.lerp(89.9, 20, tilt));
     // the closer to straight down, the more of the loop's depth faces the camera: back off so it still fits
-    const dist = THREE.MathUtils.lerp(d * 14, d * Math.max(1, 2.1 * Math.sin(phi)), zoom);
+    // (with satellite pictures the dive brings the camera down first, then it tilts)
+    const dist = satD && t < 1 ? satD : THREE.MathUtils.lerp(d * 14, d * Math.max(1, 2.1 * Math.sin(phi)), zoom);
+    if (satD) {
+      const photo = satIn * this.satOut(t);
+      for (const m of this.satFlat) { (m.material as THREE.MeshBasicMaterial).opacity = photo; m.visible = photo > 0; }
+      this.cam.near = Math.max(5, dist / 50);
+      this.cam.far = Math.max(20000, dist * 3);
+      this.cam.updateProjectionMatrix();
+    }
     this.cam.position.set(target.x + Math.sin(theta) * Math.cos(phi) * dist, target.y + Math.sin(phi) * dist, target.z + Math.cos(theta) * Math.cos(phi) * dist);
     this.cam.up.set(0, 0, -1).lerp(new THREE.Vector3(0, 1, 0), tilt).normalize();
     this.cam.lookAt(target);
@@ -601,10 +738,32 @@ export class CourseView3D {
     });
     free(this.scene);
     free(this.globeScene);
+    this.feather.dispose();
+    this.credit?.remove();
     this.renderer.dispose();
     this.renderer.domElement.remove();
     this.css.domElement.remove();
   }
+}
+
+const satPromises = new Map<string, Promise<Satellite | null>>();
+/** Whether a venue has satellite pictures (public/sat/<id>/, listed in satellite.json). */
+export const hasSatellite = (venueId: string) => venueId in satelliteMeta;
+/** A venue's satellite pictures, loaded once; null when it has none or they can't be loaded. */
+export function loadSatellite(venueId: string): Promise<Satellite | null> {
+  const metas = (satelliteMeta as Record<string, SatPatch[]>)[venueId];
+  if (!metas) return Promise.resolve(null);
+  const load = (url: string) => new THREE.TextureLoader().loadAsync(url).then((t) => {
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 8;
+    return t;
+  });
+  if (!satPromises.has(venueId)) {
+    satPromises.set(venueId, Promise.all([load("./sat/globe.jpg"), ...metas.map((m) => load(`./sat/${venueId}/z${m.z}.webp`))])
+      .then(([globe, ...maps]) => ({ globe, patches: metas.map((meta, i) => ({ meta, map: maps[i] })) }))
+      .catch(() => null));
+  }
+  return satPromises.get(venueId)!;
 }
 
 let worldPromise: Promise<World | null> | null = null;
