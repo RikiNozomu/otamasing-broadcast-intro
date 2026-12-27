@@ -287,6 +287,9 @@ describe("files with the intro", () => {
     const merged = mergeImport(cur, { version: 1, races: [], horses: [], jockeys: [{ name: "c.lemaire", country: "FR", photo: null }, { name: "K.Ogino", country: "JP", photo: null }] } as never, "append");
     expect(merged.jockeys).toHaveLength(2);
     expect(merged.jockeys[0].id).toBe("a");
+    expect(merged.jockeys[0].photo).toBe("image/20261107120000000.png"); // the dock's photo survives a file without one
+    const again = mergeImport(cur, { version: 1, races: [], horses: [], jockeys: [{ name: "C. Lemaire", country: "FR", photo: "image/20261225120000001.png" }] } as never, "append");
+    expect(again.jockeys[0].photo).toBe("image/20261107120000000.png");
     expect(exportFile(merged).jockeys).toHaveLength(2);
   });
 });
