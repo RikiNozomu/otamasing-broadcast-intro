@@ -17,7 +17,7 @@ export { WEATHERS, WEATHER_KEYS, type Weather };
 
 /** Track conditions in JRA's English words (turf / dirt). */
 export const GOINGS = {
-  Turf: ["Firm", "Good", "Yielding", "Soft"],
+  Turf: ["Firm", "Good", "Good to Soft", "Yielding", "Soft"],
   Dirt: ["Standard", "Good", "Muddy", "Sloppy"],
 } as const;
 
