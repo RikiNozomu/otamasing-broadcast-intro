@@ -123,6 +123,17 @@ describe("every Japanese G1 / JpnI course", () => {
       expect(find(n, "Dirt")?.venue.id, n).toBe(n.toLowerCase());
     }
   });
+  it("Nakayama's 2,500 m (Arima Kinen) starts on the outer course and joins the inner one at the 3rd corner", () => {
+    const inner = track("nakayama", "turf-inner"), st = startOf(inner, 2500);
+    expect(st.chute).toBeGreaterThan(150);
+    expect(st.laps).toBe(1);
+    expect(run(inner, 2500)).toBeCloseTo(2500, 5);
+    expect(cornersRun(inner, 2500)).toBe(6);
+    // the start is well outside the inner loop, the other inner distances stay on it
+    const [x, y] = inner.chute!.line[0];
+    expect(Math.min(...inner.line.map(([a, b]) => Math.hypot(a - x, b - y)))).toBeGreaterThan(50);
+    for (const d of [1800, 2000, 3600]) expect(startOf(inner, d).chute, String(d)).toBe(0);
+  });
   it("picks the inner or outer course by the race's distance", () => {
     expect(find("Nakayama", "Turf", 2000)?.track.id).toBe("turf-inner"); // Satsuki Sho
     expect(find("Nakayama", "Turf", 2500)?.track.id).toBe("turf-inner"); // Arima Kinen

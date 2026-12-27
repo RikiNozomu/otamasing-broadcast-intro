@@ -246,11 +246,13 @@ export class CourseView3D {
   private h(s: number) { return heightAt(this.track, s); }
   /** Point and direction on the chute, `s` metres from where it joins the loop (negative: up the chute). */
   private chuteAt(s: number) {
-    const c = this.track.chute!, [far, near] = c.line;
-    const k = -s / c.length;
-    const p = new THREE.Vector3(near[0] + (far[0] - near[0]) * k, 0, -(near[1] + (far[1] - near[1]) * k));
-    const t = new THREE.Vector3(near[0] - far[0], 0, -(near[1] - far[1])).normalize();
-    return { p, t };
+    const c = this.track.chute!, pts = c.line.map(([x, y]) => new THREE.Vector3(x, 0, -y));
+    const lens = pts.slice(1).map((q, i) => q.distanceTo(pts[i])), total = lens.reduce((a, b) => a + b, 0);
+    // metres along the line as drawn, from the far end; past either end it runs on straight
+    let d = (1 + s / c.length) * total, i = 0;
+    while (i < lens.length - 1 && d > lens[i]) d -= lens[i++];
+    const t = pts[i + 1].clone().sub(pts[i]).normalize();
+    return { p: pts[i].clone().addScaledVector(t, d), t };
   }
   /** Point, direction and height on a span of the path. */
   private on(s: number, chute?: "chute") {
